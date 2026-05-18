@@ -145,6 +145,10 @@ function handleClose() {
   margin-top: var(--space-xl);
 }
 
+.order-modal__actions button {
+  white-space: nowrap;
+}
+
 .order-modal__submit {
   display: flex;
   align-items: center;

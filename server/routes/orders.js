@@ -4,9 +4,6 @@ const db = require('../db')
 
 const router = express.Router()
 
-// Protect order management
-router.patch('/orders/:id', requireAuth)
-router.delete('/orders/:id', requireAuth)
 
 // GET /api/orders — list orders, optional ?status=
 router.get('/orders', (req, res) => {
@@ -51,10 +48,15 @@ router.post('/orders', (req, res) => {
 })
 
 // PATCH /api/orders/:id — update order status
-router.patch('/orders/:id', (req, res) => {
+// 'cancelled' can be set by anyone (girlfriend cancelling); other statuses require auth
+router.patch('/orders/:id', (req, res, next) => {
   try {
     const { status } = req.body
     if (!status) return res.status(400).json({ error: '请提供订单状态' })
+
+    if (status !== 'cancelled') {
+      return requireAuth(req, res, next)
+    }
 
     const existing = db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id)
     if (!existing) return res.status(404).json({ error: '订单不存在' })

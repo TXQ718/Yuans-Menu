@@ -7,7 +7,7 @@ const props = defineProps({
   manage: { type: Boolean, default: false }
 })
 
-defineEmits(['updateStatus', 'cancel'])
+defineEmits(['updateStatus', 'cancel', 'delete'])
 
 const statusConfig = computed(() => {
   const map = {
@@ -78,12 +78,22 @@ const timeAgo = computed(() => {
           class="btn-ghost btn-sm"
           @click="$emit('updateStatus', order.id, 'cancelled')"
         >取消</button>
+        <button
+          v-if="order.status === 'cancelled' || order.status === 'completed'"
+          class="btn-danger btn-sm"
+          @click="$emit('delete', order.id)"
+        >删除</button>
       </div>
       <button
-        v-else-if="order.status === 'pending'"
+        v-if="!manage && order.status === 'pending'"
         class="btn-danger btn-sm"
         @click="$emit('cancel', order.id)"
       >取消订单</button>
+      <button
+        v-if="!manage && (order.status === 'cancelled' || order.status === 'completed')"
+        class="btn-danger btn-sm"
+        @click="$emit('delete', order.id)"
+      >删除</button>
     </div>
   </JournalPaper>
 </template>

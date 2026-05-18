@@ -33,6 +33,10 @@ async function handleUpdateStatus(id, status) {
 async function handleCancel(id) {
   await orderStore.updateStatus(id, 'cancelled')
 }
+
+async function handleDelete(id) {
+  await orderStore.cancel(id)
+}
 </script>
 
 <template>
@@ -67,6 +71,7 @@ async function handleCancel(id) {
         :manage="true"
         @update-status="handleUpdateStatus"
         @cancel="handleCancel"
+        @delete="handleDelete"
       />
     </div>
 

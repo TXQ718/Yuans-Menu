@@ -29,7 +29,7 @@ function requireAuth(req, res, next) {
   if (token && TOKENS.has(token) && Date.now() < TOKENS.get(token)) {
     return next()
   }
-  res.status(401).json({ error: '请先登录' })
+  return res.status(401).json({ error: '请先登录' })
 }
 
 module.exports = { login, requireAuth }

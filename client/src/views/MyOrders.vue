@@ -29,6 +29,10 @@ const countForTab = (key) => {
 async function handleCancel(id) {
   await orderStore.updateStatus(id, 'cancelled')
 }
+
+async function handleDelete(id) {
+  await orderStore.cancel(id)
+}
 </script>
 
 <template>
@@ -53,6 +57,7 @@ async function handleCancel(id) {
         :key="order.id"
         :order="order"
         @cancel="handleCancel"
+        @delete="handleDelete"
       />
     </div>
 
@@ -85,11 +90,14 @@ async function handleCancel(id) {
   gap: var(--space-sm);
   margin-bottom: var(--space-2xl);
   justify-content: center;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .my-orders-tab {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
+  white-space: nowrap;
   padding: var(--space-xs) var(--space-lg);
   border-radius: 20px;
   border: 1.5px solid var(--color-divider);
@@ -105,5 +113,12 @@ async function handleCancel(id) {
   background: var(--color-terracotta);
   color: #fff;
   border-color: var(--color-terracotta);
+}
+
+@media (max-width: 400px) {
+  .my-orders-tab {
+    font-size: var(--text-xs);
+    padding: var(--space-xs) var(--space-sm);
+  }
 }
 </style>
