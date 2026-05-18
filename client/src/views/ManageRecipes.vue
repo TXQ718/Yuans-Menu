@@ -5,14 +5,16 @@ import RecipeCard from '@/components/RecipeCard.vue'
 import RecipeForm from '@/components/RecipeForm.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import LoginModal from '@/components/LoginModal.vue'
 
 const recipeStore = useRecipeStore()
 const showForm = ref(false)
 const editingRecipe = ref(null)
 const showConfirm = ref(false)
 const deleteTarget = ref(null)
+const loggedIn = ref(!!localStorage.getItem('admin_token'))
 
-onMounted(() => { recipeStore.fetchAll() })
+if (loggedIn.value) recipeStore.fetchAll()
 
 function openCreate() {
   editingRecipe.value = null
@@ -51,7 +53,9 @@ async function handleSave({ formData, isEdit, id }) {
 </script>
 
 <template>
-  <div class="manage-page">
+  <LoginModal v-if="!loggedIn" @success="loggedIn = true; recipeStore.fetchAll()" />
+
+  <div v-else class="manage-page">
     <div class="manage-header">
       <div>
         <h1 class="manage-title">食谱管理</h1>

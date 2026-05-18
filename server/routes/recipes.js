@@ -2,9 +2,15 @@ const express = require('express')
 const multer = require('multer')
 const path = require('path')
 const { v4: uuidv4 } = require('uuid')
+const { requireAuth } = require('../auth')
 const db = require('../db')
 
 const router = express.Router()
+
+// Protect write operations
+router.post('/recipes', requireAuth)
+router.put('/recipes/:id', requireAuth)
+router.delete('/recipes/:id', requireAuth)
 
 const storage = multer.diskStorage({
   destination: path.join(__dirname, '..', 'uploads'),

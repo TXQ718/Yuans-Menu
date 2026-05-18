@@ -45,6 +45,22 @@ pm2 start npm --name "yuans-menu" -- run start
 pm2 save && pm2 startup
 ```
 
+## 管理密码
+
+默认密码：**`yuansmenu`**
+
+「管理食谱」和「订单管理」页面需要输入密码才能进入，
+浏览食谱和点餐无需密码。
+
+### 修改密码
+
+```bash
+# SSH 登录服务器后执行
+pm2 stop yuans-menu
+ADMIN_PASSWORD=新密码 pm2 start server/index.js --name yuans-menu
+pm2 save
+```
+
 ## 日常维护
 
 ### 更新代码

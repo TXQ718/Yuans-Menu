@@ -1,13 +1,15 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { useOrderStore } from '@/stores/orders'
 import OrderCard from '@/components/OrderCard.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import LoginModal from '@/components/LoginModal.vue'
 
 const orderStore = useOrderStore()
 const activeTab = ref('pending')
+const loggedIn = ref(!!localStorage.getItem('admin_token'))
 
-onMounted(() => { orderStore.fetchAll() })
+if (loggedIn.value) orderStore.fetchAll()
 
 const tabs = [
   { key: 'pending', label: '⏳ 待处理' },
@@ -34,7 +36,9 @@ async function handleCancel(id) {
 </script>
 
 <template>
-  <div class="order-mgmt-page">
+  <LoginModal v-if="!loggedIn" @success="loggedIn = true; orderStore.fetchAll()" />
+
+  <div v-else class="order-mgmt-page">
     <div class="order-mgmt-header">
       <h1 class="order-mgmt-title">订单管理</h1>
       <span v-if="countForTab('pending')" class="order-mgmt-badge">

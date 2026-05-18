@@ -3,6 +3,7 @@ const cors = require('cors')
 const path = require('path')
 const fs = require('fs')
 
+const { login } = require('./auth')
 const recipesRouter = require('./routes/recipes')
 const ordersRouter = require('./routes/orders')
 
@@ -17,6 +18,7 @@ app.use(cors())
 app.use(express.json())
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
 
+app.post('/api/auth/login', login)
 app.use('/api', recipesRouter)
 app.use('/api', ordersRouter)
 

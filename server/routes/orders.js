@@ -1,7 +1,12 @@
 const express = require('express')
+const { requireAuth } = require('../auth')
 const db = require('../db')
 
 const router = express.Router()
+
+// Protect order management
+router.patch('/orders/:id', requireAuth)
+router.delete('/orders/:id', requireAuth)
 
 // GET /api/orders — list orders, optional ?status=
 router.get('/orders', (req, res) => {
