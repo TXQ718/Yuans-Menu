@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, watch, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRecipeStore } from '@/stores/recipes'
 import { useOrderStore } from '@/stores/orders'
@@ -18,10 +18,15 @@ const orderStore = useOrderStore()
 const showOrderModal = ref(false)
 const orderSuccess = ref(false)
 
-onMounted(async () => {
-  await recipeStore.fetchOne(route.params.id)
+async function loadRecipe(id) {
+  recipeStore.currentRecipe = null
+  recipeStore.loading = true
+  await recipeStore.fetchOne(id)
   if (!recipeStore.currentRecipe) router.replace('/')
-})
+}
+
+onMounted(() => loadRecipe(route.params.id))
+watch(() => route.params.id, (id) => { if (id) loadRecipe(id) })
 
 const imageUrl = computed(() => {
   const img = recipeStore.currentRecipe?.cover_image
@@ -114,6 +119,11 @@ async function placeOrder(data) {
       @close="showOrderModal = false"
       @submit="placeOrder"
     />
+  </div>
+
+  <div v-else-if="recipeStore.loading" class="detail-loading">
+    <div class="detail-loading__spinner" />
+    <span>正在加载食谱...</span>
   </div>
 
   <EmptyState
@@ -284,6 +294,31 @@ async function placeOrder(data) {
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-button);
   letter-spacing: 0.04em;
+}
+
+/* Loading */
+.detail-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3xl) var(--space-xl);
+  gap: var(--space-lg);
+  color: var(--color-brown-muted);
+  font-family: var(--font-serif);
+}
+
+.detail-loading__spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--color-paper-dark);
+  border-top-color: var(--color-terracotta);
+  border-radius: 50%;
+  animation: load-spin 0.7s linear infinite;
+}
+
+@keyframes load-spin {
+  to { transform: rotate(360deg); }
 }
 
 @media (max-width: 640px) {
