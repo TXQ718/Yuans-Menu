@@ -27,7 +27,7 @@ const countForTab = (key) => {
 }
 
 async function handleCancel(id) {
-  await orderStore.cancel(id)
+  await orderStore.updateStatus(id, 'cancelled')
 }
 </script>
 
